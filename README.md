@@ -134,6 +134,44 @@ Para activarlo, una sola vez:
 La primera ejecución tarda un par de minutos. Quedará en
 `https://acmoreno2.github.io/Web-AC/`.
 
+## Páginas legales
+
+Tres borradores creados, enlazados desde el pie de las catorce páginas:
+
+| Página | Estado |
+| --- | --- |
+| `aviso-legal.html` | Borrador. Pendiente de revisión por abogado |
+| `politica-de-privacidad.html` | Borrador. **Obligatoria** por la Ley 29733, porque los formularios recogen datos personales |
+| `terminos-y-condiciones.html` | Borrador. Pendiente de revisión |
+
+Los tres llevan un aviso visible de que están pendientes de validación legal, y un
+comentario `PENDIENTE DE VALIDACIÓN LEGAL` en el HTML. **Hay que quitar ambos cuando
+el abogado los apruebe.**
+
+Dos cosas que debe confirmar la asesoría:
+
+- **La razón social registrada.** En las páginas consta la denominación comercial
+  «AC Moreno Logistics»; en el Drive de la empresa figura «AC MORENO INVERSIONES
+  EIRL». Debe ponerse la que corresponda legalmente.
+- **Si procede inscribir el banco de datos personales** ante la autoridad competente.
+
+## Analítica y cookies
+
+Google Analytics 4 está integrado pero **desactivado**: la constante `GA_ID` de
+`assets/js/main.js` está vacía. Mientras lo esté no se carga nada y el aviso de
+cookies ni siquiera aparece, porque no habría nada que consentir.
+
+Para activarlo, pega el identificador de la propiedad (`G-XXXXXXXXXX`) en esa
+constante.
+
+El consentimiento está montado como exige la norma:
+
+- Analytics **no se carga** hasta que el visitante acepta.
+- Rechazar cuesta lo mismo que aceptar: dos botones del mismo tamaño.
+- La decisión se recuerda y se puede cambiar desde «Preferencias de cookies», en el
+  pie de cada página.
+- Se pide a Google la IP anonimizada y sin señales de personalización publicitaria.
+
 ## Libro de Reclamaciones
 
 La página `libro-de-reclamaciones.html` reproduce la Hoja de Reclamación que exige

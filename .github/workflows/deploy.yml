@@ -32,6 +32,10 @@ jobs:
 
       - name: Configurar Pages
         uses: actions/configure-pages@v5
+        with:
+          # Crea el sitio de Pages si todavía no existe, en vez de fallar.
+          # Evita tener que activarlo a mano en Settings.
+          enablement: true
 
       - name: Empaquetar el sitio
         uses: actions/upload-pages-artifact@v3
