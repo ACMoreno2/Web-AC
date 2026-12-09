@@ -411,6 +411,83 @@
     a.href = a.getAttribute('href').replace(/wa\.me\/\d+/, 'wa.me/' + linea);
   });
 
+  /* ---------- Analítica y consentimiento de cookies ----------
+     Google Analytics usa cookies, así que NO se carga hasta que el visitante
+     acepta. Rechazar es tan fácil como aceptar, que es lo que exige la norma.
+
+     Para activarlo: pega abajo el identificador de tu propiedad de GA4
+     (tiene la forma G-XXXXXXXXXX). Mientras esté vacío no se carga nada y
+     el aviso de cookies tampoco aparece, porque no habría nada que consentir. */
+  var GA_ID = '';                       // ← pegar aquí el identificador de GA4
+  var CLAVE_COOKIES = 'ac-cookies';
+
+  function decisionCookies() {
+    try { return localStorage.getItem(CLAVE_COOKIES); } catch (e) { return null; }
+  }
+  function guardarDecision(v) {
+    try { localStorage.setItem(CLAVE_COOKIES, v); } catch (e) { /* ventana privada */ }
+  }
+
+  function cargarAnalitica() {
+    if (!GA_ID || window.__gaCargado) return;
+    window.__gaCargado = true;
+
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(GA_ID);
+    document.head.appendChild(s);
+
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { window.dataLayer.push(arguments); };
+    window.gtag('js', new Date());
+    /* Sin cookies de publicidad y con la IP anonimizada: lo mínimo necesario
+       para medir visitas sin perfilar a nadie. */
+    window.gtag('config', GA_ID, { anonymize_ip: true, allow_ad_personalization_signals: false });
+  }
+
+  function montarAvisoCookies() {
+    if (document.getElementById('avisoCookies')) return;
+
+    var aviso = document.createElement('div');
+    aviso.className = 'cookies';
+    aviso.id = 'avisoCookies';
+    aviso.setAttribute('role', 'dialog');
+    aviso.setAttribute('aria-label', 'Preferencias de cookies');
+    aviso.innerHTML =
+      '<p class="cookies__texto">Usamos cookies propias y de Google Analytics para saber ' +
+      'cuánta gente visita la web y mejorarla. No se instalan hasta que lo autorizas. ' +
+      'Puedes consultar la <a href="politica-de-privacidad.html">política de privacidad</a>.</p>' +
+      '<div class="cookies__acciones">' +
+      '<button type="button" class="btn btn--ghost" data-cookies="no">Rechazar</button>' +
+      '<button type="button" class="btn btn--primary" data-cookies="si">Aceptar</button>' +
+      '</div>';
+    document.body.appendChild(aviso);
+
+    aviso.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-cookies]');
+      if (!b) return;
+      var acepta = b.dataset.cookies === 'si';
+      guardarDecision(acepta ? 'aceptadas' : 'rechazadas');
+      aviso.remove();
+      if (acepta) cargarAnalitica();
+    });
+  }
+
+  if (GA_ID) {
+    var decidido = decisionCookies();
+    if (decidido === 'aceptadas') cargarAnalitica();
+    else if (decidido !== 'rechazadas') montarAvisoCookies();
+  }
+
+  /* Permite cambiar de opinión desde el pie o desde la política de privacidad */
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest('.js-reabrir-cookies')) return;
+    e.preventDefault();
+    if (!GA_ID) return;
+    try { localStorage.removeItem(CLAVE_COOKIES); } catch (err) { /* ventana privada */ }
+    montarAvisoCookies();
+  });
+
   /* ---------- Año actual en el pie ---------- */
   var year = document.getElementById('year');
   if (year) year.textContent = new Date().getFullYear();
